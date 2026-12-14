@@ -1,5 +1,6 @@
 <script>
   import { cart } from '$lib/stores/cart';
+  import { formatPrice } from '$lib/data';
 
   let { data } = $props();
   let set = $derived(data.set);
@@ -125,6 +126,11 @@
         <div class="set-pill" style="background:{set.color}">STICKER SET</div>
         {#if set.status === 'retiring_soon'}
           <div class="retiring-pill">⏳ Retiring Soon</div>
+        {:else if set.status === 'new'}
+          <div class="retiring-pill new-pill">✨ New!</div>
+        {/if}
+        {#if set.onSale}
+          <div class="retiring-pill sale-pill">Sale!</div>
         {/if}
       </div>
       <h1 class="set-name">{set.name}</h1>
@@ -241,7 +247,7 @@
               <p class="sc-blurb">{sheet.blurb}</p>
               <div class="card-price-tag">
                 <span class="tag-hole"></span>
-                <span class="tag-val">${set.priceSheet}</span>
+                <span class="tag-val">${formatPrice(set.priceSheet)}</span>
                 <span class="tag-label">per sheet</span>
               </div>
             </div>
@@ -274,9 +280,9 @@
               <p class="pair-blurb">Why pick? Stick 'em all. The full set for less than buying separately.</p>
               <div class="card-price-tag tag-set">
                 <span class="tag-hole"></span>
-                <span class="tag-val">${set.priceSet}</span>
+                <span class="tag-val">${formatPrice(set.priceSet)}</span>
                 {#if setDiscount > 0}
-                  <span class="tag-save">save ${setDiscount % 1 === 0 ? setDiscount : setDiscount.toFixed(2)}</span>
+                  <span class="tag-save">save ${formatPrice(setDiscount)}</span>
                 {:else}
                   <span class="tag-label">full set</span>
                 {/if}
@@ -379,6 +385,9 @@
     width: fit-content;
     transform: rotate(1.5deg);
   }
+
+  .new-pill { background: var(--mint); }
+  .sale-pill { background: var(--pink); color: #fff; transform: rotate(-1.5deg); }
 
   .set-name {
     font-family: 'Bagel Fat One', sans-serif;

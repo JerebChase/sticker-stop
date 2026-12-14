@@ -1,4 +1,6 @@
 <script>
+  import { formatPrice } from '$lib/data';
+
   const ROTS = [-2, 1.5, -1, 2.5, -1.5, -3, 1, 2, -1.5, 2.5];
 
   let { data } = $props();
@@ -36,6 +38,7 @@
           {@const rot = ROTS[i % ROTS.length]}
           {@const isComingSoon = set.status === 'coming_soon'}
           {@const isRetiring = set.status === 'retiring_soon'}
+          {@const isNew = set.status === 'new'}
           <a
             href={isComingSoon ? undefined : `/stickers/${set.id}`}
             class="set-card"
@@ -46,10 +49,19 @@
             <!-- Washi tape -->
             <div class="washi" style="background:repeating-linear-gradient(45deg, {set.color}, {set.color} 6px, {set.color}88 6px, {set.color}88 12px)"></div>
 
-            {#if isComingSoon}
-              <div class="status-flag flag-coming-soon">Coming Soon</div>
-            {:else if isRetiring}
-              <div class="status-flag flag-retiring-soon">⏳ Retiring Soon</div>
+            {#if isComingSoon || isRetiring || isNew || set.onSale}
+              <div class="status-flags">
+                {#if isComingSoon}
+                  <div class="status-flag flag-coming-soon">Coming Soon</div>
+                {:else if isRetiring}
+                  <div class="status-flag flag-retiring-soon">⏳ Retiring Soon</div>
+                {:else if isNew}
+                  <div class="status-flag flag-new">✨ New!</div>
+                {/if}
+                {#if set.onSale}
+                  <div class="status-flag flag-sale">Sale!</div>
+                {/if}
+              </div>
             {/if}
 
             <!-- Image area -->
@@ -62,12 +74,12 @@
             <!-- Price tags — positioned relative to card so they sit on top -->
             <div class="price-tags">
               {#if set.setType === 'pyo'}
-                <div class="price-tag yellow" style="--tag-rot:8deg">${set.pyoPrice}/sheet</div>
+                <div class="price-tag yellow" style="--tag-rot:8deg">${formatPrice(set.pyoPrice)}/sheet</div>
               {:else}
                 {#if set.sheets && set.sheets.length > 1}
-                  <div class="price-tag yellow" style="--tag-rot:8deg">${set.priceSet} set</div>
+                  <div class="price-tag yellow" style="--tag-rot:8deg">${formatPrice(set.priceSet)} set</div>
                 {/if}
-                <div class="price-tag white" style="--tag-rot:-4deg">${set.priceSheet} sheet</div>
+                <div class="price-tag white" style="--tag-rot:-4deg">${formatPrice(set.priceSheet)} sheet</div>
               {/if}
             </div>
 
@@ -88,7 +100,7 @@
                 {:else if set.sheets && set.sheets.length > 1}
                   {@const savings = set.priceSheet * set.sheets.length - set.priceSet}
                   {#if savings > 0}
-                    <span class="deal-text">Set deal · save ${savings % 1 === 0 ? savings : savings.toFixed(2)}</span>
+                    <span class="deal-text">Set deal · save ${formatPrice(savings)}</span>
                   {/if}
                 {/if}
                 {#if isComingSoon}
@@ -309,11 +321,18 @@
 
   .set-card.coming-soon .card-img-wrap { opacity: 0.55; }
 
-  .status-flag {
+  .status-flags {
     position: absolute;
     top: 22px;
     left: 14px;
+    right: 14px;
     z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .status-flag {
     font-family: 'Fredoka', sans-serif;
     font-size: 11px;
     font-weight: 700;
@@ -325,6 +344,8 @@
 
   .flag-coming-soon { background: var(--blue); }
   .flag-retiring-soon { background: var(--orange); }
+  .flag-new { background: var(--mint); }
+  .flag-sale { background: var(--pink); color: #fff; }
 
   .coming-soon-btn {
     background: var(--paper-2, #efe7d0);

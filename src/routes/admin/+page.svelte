@@ -59,10 +59,12 @@
       pyoPickCount: 2,
       pyoFreeCount: 1,
       pyoPrice: 4,
+      onSale: false,
     };
   }
 
   const SET_STATUS_LABELS = {
+    new:           'New',
     active:        'Active',
     coming_soon:   'Coming Soon',
     retiring_soon: 'Retiring Soon',
@@ -118,6 +120,7 @@
     if (editForm.pyoPickCount  === undefined) editForm.pyoPickCount  = 2;
     if (editForm.pyoFreeCount  === undefined) editForm.pyoFreeCount  = 1;
     if (editForm.pyoPrice      === undefined) editForm.pyoPrice      = 4;
+    if (editForm.onSale        === undefined) editForm.onSale        = false;
   }
 
   function startNew() {
@@ -1505,6 +1508,7 @@
                   <div class="set-info">
                     <span class="set-name">{set.name}</span>
                     <span class="set-meta" data-status={set.status ?? 'active'}>{SET_STATUS_LABELS[set.status] ?? 'Active'}</span>
+                    {#if set.onSale}<span class="set-meta set-meta-sale">· On Sale</span>{/if}
                   </div>
                   <div class="set-row-actions">
                     <button class="row-edit-btn" onclick={() => startEdit(set)}>Edit</button>
@@ -2228,11 +2232,16 @@
       <label class="field">
         <span class="field-label">Status</span>
         <select bind:value={f.status}>
+          <option value="new">New</option>
           <option value="active">Active</option>
           <option value="coming_soon">Coming Soon</option>
           <option value="retiring_soon">Retiring Soon</option>
           <option value="inactive">Inactive</option>
         </select>
+      </label>
+      <label class="field field-check">
+        <span class="field-label">On Sale</span>
+        <input type="checkbox" bind:checked={f.onSale} />
       </label>
     </div>
 
@@ -3348,6 +3357,8 @@
     font-family: 'Nunito', sans-serif;
   }
 
+  .set-meta[data-status="new"]           { opacity: 1; color: #2f9e55; }
+  .set-meta-sale                         { opacity: 1; color: var(--pink); font-weight: 700; }
   .set-meta[data-status="coming_soon"]   { opacity: 1; color: #2d8fd6; }
   .set-meta[data-status="retiring_soon"] { opacity: 1; color: var(--orange); }
   .set-meta[data-status="inactive"]      { opacity: 1; color: var(--pink); }

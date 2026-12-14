@@ -59,7 +59,7 @@ export async function ensureSchema() {
   await db`ALTER TABLE sticker_sets ADD COLUMN IF NOT EXISTS price_set   NUMERIC(10,2) DEFAULT 3.00`;
   // Add paid column (migration)
   await db`ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid BOOLEAN DEFAULT false`;
-  // Add sticker set status column (migration) — active | coming_soon | retiring_soon | inactive
+  // Add sticker set status column (migration) — new | active | coming_soon | retiring_soon | inactive
   await db`ALTER TABLE sticker_sets ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'active'`;
   await db`UPDATE sticker_sets SET status = 'inactive' WHERE active = false AND status = 'active'`;
   // Add apple_pay column (migration)
@@ -69,6 +69,8 @@ export async function ensureSchema() {
   await db`ALTER TABLE sticker_sets ADD COLUMN IF NOT EXISTS pyo_pick_count INTEGER DEFAULT 2`;
   await db`ALTER TABLE sticker_sets ADD COLUMN IF NOT EXISTS pyo_free_count INTEGER DEFAULT 1`;
   await db`ALTER TABLE sticker_sets ADD COLUMN IF NOT EXISTS pyo_price NUMERIC(10,2) DEFAULT 4.00`;
+  // Sale flag — independent of status (migration)
+  await db`ALTER TABLE sticker_sets ADD COLUMN IF NOT EXISTS on_sale BOOLEAN DEFAULT false`;
 
   await db`
     CREATE TABLE IF NOT EXISTS background_images (
@@ -224,6 +226,7 @@ function rowToSet(row) {
     pyoPickCount: Number(row.pyo_pick_count ?? 2),
     pyoFreeCount: Number(row.pyo_free_count ?? 1),
     pyoPrice:     Number(row.pyo_price      ?? 4),
+    onSale:       Boolean(row.on_sale),
     sheets,
   };
 }
@@ -244,7 +247,7 @@ export async function listAllStickerSets() {
 
 export async function getStickerSet(id) {
   const db = sql();
-  const rows = await db`SELECT * FROM sticker_sets WHERE id = ${id} AND status IN ('active', 'retiring_soon')`;
+  const rows = await db`SELECT * FROM sticker_sets WHERE id = ${id} AND status IN ('new', 'active', 'retiring_soon')`;
   return rows.length ? rowToSet(rows[0]) : null;
 }
 
@@ -270,14 +273,14 @@ export async function upsertStickerSet(set) {
        sheet_b_id, sheet_b_name, sheet_b_blurb, sheet_b_image,
        sheets, price_sheet, price_set,
        sort_order, status, active,
-       set_type, pyo_pick_count, pyo_free_count, pyo_price)
+       set_type, pyo_pick_count, pyo_free_count, pyo_price, on_sale)
     VALUES
       (${set.id}, ${set.name}, ${set.tagline ?? ''}, ${set.color ?? '#6ddc8a'}, ${set.image ?? ''},
        ${s0.id ?? ''}, ${s0.name ?? ''}, ${s0.blurb ?? ''}, ${s0.image ?? ''},
        ${s1.id ?? ''}, ${s1.name ?? ''}, ${s1.blurb ?? ''}, ${s1.image ?? ''},
        ${JSON.stringify(sheets)}, ${set.priceSheet ?? 2}, ${set.priceSet ?? defaultSetPrice},
        ${set.sortOrder ?? 0}, ${status}, ${active},
-       ${set.setType ?? 'standard'}, ${set.pyoPickCount ?? 2}, ${set.pyoFreeCount ?? 1}, ${set.pyoPrice ?? 4})
+       ${set.setType ?? 'standard'}, ${set.pyoPickCount ?? 2}, ${set.pyoFreeCount ?? 1}, ${set.pyoPrice ?? 4}, ${!!set.onSale})
     ON CONFLICT (id) DO UPDATE SET
       name           = EXCLUDED.name,
       tagline        = EXCLUDED.tagline,
@@ -300,7 +303,8 @@ export async function upsertStickerSet(set) {
       set_type       = EXCLUDED.set_type,
       pyo_pick_count = EXCLUDED.pyo_pick_count,
       pyo_free_count = EXCLUDED.pyo_free_count,
-      pyo_price      = EXCLUDED.pyo_price
+      pyo_price      = EXCLUDED.pyo_price,
+      on_sale        = EXCLUDED.on_sale
   `;
 }
 

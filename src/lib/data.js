@@ -1,6 +1,12 @@
 export const PRICE_SHEET = 2;
 export const PRICE_PAIR = 3;
 
+// Whole dollars stay as-is ("2"); anything with cents gets two places ("1.50").
+export function formatPrice(n) {
+  const v = Math.round(Number(n ?? 0) * 100) / 100;
+  return v % 1 === 0 ? String(v) : v.toFixed(2);
+}
+
 export const STICKER_SETS = [
   {
     id: 'critters',
