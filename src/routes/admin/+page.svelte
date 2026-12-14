@@ -225,6 +225,7 @@
   let bookImgDragTarget = $state(null);
 
   const BOOK_STATUS_LABELS = {
+    new:           'New',
     active:        'Active',
     coming_soon:   'Coming Soon',
     retiring_soon: 'Retiring Soon',
@@ -234,7 +235,7 @@
   function blankBook() {
     return {
       id: '', title: '', tagline: '', description: '',
-      images: [], price: 10, sortOrder: 0, status: 'active',
+      images: [], price: 10, sortOrder: 0, status: 'active', onSale: false,
     };
   }
 
@@ -282,6 +283,7 @@
     if (!Array.isArray(editBookForm.images)) editBookForm.images = [];
     if (editBookForm.price  === undefined) editBookForm.price  = 10;
     if (!editBookForm.status)               editBookForm.status = 'active';
+    if (editBookForm.onSale === undefined) editBookForm.onSale = false;
   }
 
   function startNewBook() {
@@ -1595,6 +1597,7 @@
                   <div class="set-info">
                     <span class="set-name">{book.title} — ${Number(book.price).toFixed(2)}</span>
                     <span class="set-meta" data-status={book.status ?? 'active'}>{BOOK_STATUS_LABELS[book.status] ?? 'Active'}</span>
+                    {#if book.onSale}<span class="set-meta set-meta-sale">· On Sale</span>{/if}
                   </div>
                   <div class="set-row-actions">
                     <button class="row-edit-btn" onclick={() => startEditBook(book)}>Edit</button>
@@ -2363,11 +2366,16 @@
       <label class="field">
         <span class="field-label">Status</span>
         <select bind:value={f.status}>
+          <option value="new">New</option>
           <option value="active">Active</option>
           <option value="coming_soon">Coming Soon</option>
           <option value="retiring_soon">Retiring Soon</option>
           <option value="inactive">Inactive</option>
         </select>
+      </label>
+      <label class="field field-check">
+        <span class="field-label">On Sale</span>
+        <input type="checkbox" bind:checked={f.onSale} />
       </label>
     </div>
 

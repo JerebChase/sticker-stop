@@ -102,6 +102,8 @@ export async function ensureSchema() {
       created_at  TIMESTAMPTZ DEFAULT NOW()
     )
   `;
+  // Sale flag for books — independent of status (migration)
+  await db`ALTER TABLE sticker_books ADD COLUMN IF NOT EXISTS on_sale BOOLEAN DEFAULT false`;
 
   await db`
     CREATE TABLE IF NOT EXISTS feedback (
@@ -325,6 +327,7 @@ function rowToBook(row) {
     price:       Number(row.price ?? 10),
     sortOrder:   row.sort_order,
     status:      row.status ?? 'active',
+    onSale:      Boolean(row.on_sale),
   };
 }
 
@@ -344,18 +347,18 @@ export async function listAllStickerBooks() {
 
 export async function getStickerBook(id) {
   const db = sql();
-  const rows = await db`SELECT * FROM sticker_books WHERE id = ${id} AND status IN ('active', 'retiring_soon')`;
+  const rows = await db`SELECT * FROM sticker_books WHERE id = ${id} AND status IN ('new', 'active', 'retiring_soon')`;
   return rows.length ? rowToBook(rows[0]) : null;
 }
 
 export async function upsertStickerBook(book) {
   const db = sql();
   await db`
-    INSERT INTO sticker_books (id, title, tagline, description, images, price, sort_order, status)
+    INSERT INTO sticker_books (id, title, tagline, description, images, price, sort_order, status, on_sale)
     VALUES
       (${book.id}, ${book.title}, ${book.tagline ?? ''}, ${book.description ?? ''},
        ${JSON.stringify(book.images ?? [])}, ${book.price ?? 10},
-       ${book.sortOrder ?? 0}, ${book.status ?? 'active'})
+       ${book.sortOrder ?? 0}, ${book.status ?? 'active'}, ${!!book.onSale})
     ON CONFLICT (id) DO UPDATE SET
       title       = EXCLUDED.title,
       tagline     = EXCLUDED.tagline,
@@ -363,7 +366,8 @@ export async function upsertStickerBook(book) {
       images      = EXCLUDED.images,
       price       = EXCLUDED.price,
       sort_order  = EXCLUDED.sort_order,
-      status      = EXCLUDED.status
+      status      = EXCLUDED.status,
+      on_sale     = EXCLUDED.on_sale
   `;
 }
 

@@ -42,6 +42,11 @@
         <div class="book-pill">STICKER BOOK</div>
         {#if book.status === 'retiring_soon'}
           <div class="retiring-pill">⏳ Retiring Soon</div>
+        {:else if book.status === 'new'}
+          <div class="retiring-pill new-pill">✨ New!</div>
+        {/if}
+        {#if book.onSale}
+          <div class="retiring-pill sale-pill">Sale!</div>
         {/if}
       </div>
       <h1 class="book-title">{book.title}</h1>
@@ -142,6 +147,9 @@
     width: fit-content;
     transform: rotate(1.5deg);
   }
+
+  .new-pill { background: var(--mint); }
+  .sale-pill { background: var(--pink); color: #fff; transform: rotate(-1.5deg); }
 
   .book-title {
     font-family: 'Bagel Fat One', sans-serif;

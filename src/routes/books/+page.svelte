@@ -34,6 +34,7 @@
           {@const rot = ROTS[i % ROTS.length]}
           {@const isComingSoon = book.status === 'coming_soon'}
           {@const isRetiring = book.status === 'retiring_soon'}
+          {@const isNew = book.status === 'new'}
           <a
             href={isComingSoon ? undefined : `/books/${book.id}`}
             class="book-card"
@@ -43,10 +44,19 @@
           >
             <div class="washi"></div>
 
-            {#if isComingSoon}
-              <div class="status-flag flag-coming-soon">Coming Soon</div>
-            {:else if isRetiring}
-              <div class="status-flag flag-retiring-soon">⏳ Retiring Soon</div>
+            {#if isComingSoon || isRetiring || isNew || book.onSale}
+              <div class="status-flags">
+                {#if isComingSoon}
+                  <div class="status-flag flag-coming-soon">Coming Soon</div>
+                {:else if isRetiring}
+                  <div class="status-flag flag-retiring-soon">⏳ Retiring Soon</div>
+                {:else if isNew}
+                  <div class="status-flag flag-new">✨ New!</div>
+                {/if}
+                {#if book.onSale}
+                  <div class="status-flag flag-sale">Sale!</div>
+                {/if}
+              </div>
             {/if}
 
             <div class="card-img-wrap">
@@ -160,11 +170,18 @@
   }
   .book-card.coming-soon .card-img-wrap { opacity: 0.55; }
 
-  .status-flag {
+  .status-flags {
     position: absolute;
     top: 22px;
     left: 14px;
+    right: 14px;
     z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .status-flag {
     font-family: 'Fredoka', sans-serif;
     font-size: 11px;
     font-weight: 700;
@@ -176,6 +193,8 @@
 
   .flag-coming-soon { background: var(--blue); }
   .flag-retiring-soon { background: var(--orange); }
+  .flag-new { background: var(--mint); }
+  .flag-sale { background: var(--pink); color: #fff; }
 
   .coming-soon-btn { background: var(--paper-2, #efe7d0); color: var(--ink); opacity: 0.7; }
 
