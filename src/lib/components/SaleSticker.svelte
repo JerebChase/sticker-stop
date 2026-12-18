@@ -17,6 +17,7 @@
     pointer-events: none;
     transform: rotate(-14deg);
     background: var(--blue);
+    border: 2.5px solid var(--ink);
     border-radius: 14px;
     box-shadow:
       3px 5px 0 rgba(42, 34, 56, 0.22),
@@ -32,19 +33,6 @@
     inset: 0 0 50% 0;
     background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0));
     pointer-events: none;
-  }
-
-  /* Peeled-up corner */
-  .sale-sticker::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 14px;
-    height: 14px;
-    background: linear-gradient(135deg, var(--blue) 0 50%, #fff 50% 100%);
-    border-top-left-radius: 6px;
-    box-shadow: -1px -1px 2px rgba(42, 34, 56, 0.25);
   }
 
   .sale-text {
