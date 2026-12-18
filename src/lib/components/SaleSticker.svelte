@@ -16,11 +16,9 @@
     z-index: 5;
     pointer-events: none;
     transform: rotate(-14deg);
-    background: var(--pink);
-    border: 3px solid #fff;
+    background: var(--blue);
     border-radius: 14px;
     box-shadow:
-      0 0 0 2.5px var(--ink),
       3px 5px 0 rgba(42, 34, 56, 0.22),
       0 10px 18px -6px rgba(42, 34, 56, 0.35);
     overflow: hidden;
@@ -44,7 +42,7 @@
     bottom: 0;
     width: 14px;
     height: 14px;
-    background: linear-gradient(135deg, var(--pink) 0 50%, #fff 50% 100%);
+    background: linear-gradient(135deg, var(--blue) 0 50%, #fff 50% 100%);
     border-top-left-radius: 6px;
     box-shadow: -1px -1px 2px rgba(42, 34, 56, 0.25);
   }
