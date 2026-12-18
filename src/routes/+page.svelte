@@ -1,5 +1,6 @@
 <script>
   import { formatPrice } from '$lib/data';
+  import SaleSticker from '$lib/components/SaleSticker.svelte';
 
   const ROTS = [-2, 1.5, -1, 2.5, -1.5, -3, 1, 2, -1.5, 2.5];
 
@@ -49,17 +50,18 @@
             <!-- Washi tape -->
             <div class="washi" style="background:repeating-linear-gradient(45deg, {set.color}, {set.color} 6px, {set.color}88 6px, {set.color}88 12px)"></div>
 
-            {#if isComingSoon || isRetiring || isNew || set.onSale}
-              <div class="status-flags">
+            {#if set.onSale}
+              <SaleSticker />
+            {/if}
+
+            {#if isComingSoon || isRetiring || isNew}
+              <div class="status-flags" class:below-sale={set.onSale}>
                 {#if isComingSoon}
                   <div class="status-flag flag-coming-soon">Coming Soon</div>
                 {:else if isRetiring}
                   <div class="status-flag flag-retiring-soon">⏳ Retiring Soon</div>
                 {:else if isNew}
                   <div class="status-flag flag-new">✨ New!</div>
-                {/if}
-                {#if set.onSale}
-                  <div class="status-flag flag-sale">Sale!</div>
                 {/if}
               </div>
             {/if}
@@ -332,6 +334,9 @@
     gap: 6px;
   }
 
+  /* Drop the status flags below the corner Sale sticker */
+  .status-flags.below-sale { top: 52px; }
+
   .status-flag {
     font-family: 'Fredoka', sans-serif;
     font-size: 11px;
@@ -345,7 +350,6 @@
   .flag-coming-soon { background: var(--blue); }
   .flag-retiring-soon { background: var(--orange); }
   .flag-new { background: var(--mint); }
-  .flag-sale { background: var(--pink); color: #fff; }
 
   .coming-soon-btn {
     background: var(--paper-2, #efe7d0);

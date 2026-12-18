@@ -1,6 +1,7 @@
 <script>
   import { cart } from '$lib/stores/cart';
   import { formatPrice } from '$lib/data';
+  import SaleSticker from '$lib/components/SaleSticker.svelte';
 
   let { data } = $props();
   let set = $derived(data.set);
@@ -129,9 +130,6 @@
         {:else if set.status === 'new'}
           <div class="retiring-pill new-pill">✨ New!</div>
         {/if}
-        {#if set.onSale}
-          <div class="retiring-pill sale-pill">Sale!</div>
-        {/if}
       </div>
       <h1 class="set-name">{set.name}</h1>
       <p class="set-tagline">{set.tagline}</p>
@@ -163,6 +161,7 @@
       <div class="pyo-grid" style="grid-template-columns: repeat({Math.min(4, sheets.length)}, 1fr)">
         {#each sheets as sheet, i}
           <div class="pyo-card sticker" class:selected={sheetCounts[i] > 0} style="--accent:{set.color}">
+            {#if set.onSale}<SaleSticker />{/if}
             {#if sheetCounts[i] > 0}
               <div class="pyo-count-badge" style="background:{set.color}">{sheetCounts[i]}</div>
             {/if}
@@ -223,6 +222,7 @@
             style="--accent:{set.color}"
             onclick={() => choice = i}
           >
+            {#if set.onSale}<SaleSticker />{/if}
             {#if choice === i}
               <div class="check-badge" style="background:{set.color}">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
@@ -269,7 +269,8 @@
                 </svg>
               </div>
             {/if}
-            <div class="ribbon">BEST DEAL!</div>
+            {#if set.onSale}<SaleSticker />{/if}
+            <div class="ribbon" class:below-sale={set.onSale}>BEST DEAL!</div>
             <div class="pair-img-wrap">
               {#each sheets.filter(s => s.image) as sheet}
                 <img src={sheet.image} alt={sheet.name} class="pair-half" />
@@ -387,7 +388,6 @@
   }
 
   .new-pill { background: var(--mint); }
-  .sale-pill { background: var(--pink); color: #fff; transform: rotate(-1.5deg); }
 
   .set-name {
     font-family: 'Bagel Fat One', sans-serif;
@@ -532,6 +532,8 @@
     outline-color: var(--accent);
     transform: translateY(-4px);
   }
+
+  .ribbon.below-sale { top: 46px; }
 
   .ribbon {
     position: absolute;

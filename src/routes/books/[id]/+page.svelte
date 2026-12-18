@@ -1,6 +1,7 @@
 <script>
   import { cart } from '$lib/stores/cart';
   import BookCarousel from '$lib/components/BookCarousel.svelte';
+  import SaleSticker from '$lib/components/SaleSticker.svelte';
 
   let { data } = $props();
   let book = $derived(data.book);
@@ -35,6 +36,9 @@
   <div class="book-layout">
     <div class="carousel-col">
       <BookCarousel images={book.images} alt={book.title} />
+      {#if book.onSale}
+        <SaleSticker size="lg" />
+      {/if}
     </div>
 
     <div class="info-col">
@@ -44,9 +48,6 @@
           <div class="retiring-pill">⏳ Retiring Soon</div>
         {:else if book.status === 'new'}
           <div class="retiring-pill new-pill">✨ New!</div>
-        {/if}
-        {#if book.onSale}
-          <div class="retiring-pill sale-pill">Sale!</div>
         {/if}
       </div>
       <h1 class="book-title">{book.title}</h1>
@@ -107,7 +108,7 @@
     .book-layout { grid-template-columns: 1fr; gap: 28px; }
   }
 
-  .carousel-col { min-width: 0; }
+  .carousel-col { min-width: 0; position: relative; }
 
   .pill-row {
     display: flex;
@@ -149,7 +150,6 @@
   }
 
   .new-pill { background: var(--mint); }
-  .sale-pill { background: var(--pink); color: #fff; transform: rotate(-1.5deg); }
 
   .book-title {
     font-family: 'Bagel Fat One', sans-serif;
